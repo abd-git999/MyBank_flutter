@@ -1,7 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../services/bank_service.dart';
 import '../services/auth_service.dart';
+import '../services/app_settings.dart';
 import '../models/transaction_model.dart';
 
 import 'deposit_page.dart';
@@ -20,8 +21,8 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  final Color navy = const Color(0xFF061A40);
-  final Color gold = const Color(0xFFFFD700);
+  static const Color navy = Color(0xFF061A40);
+  static const Color gold = Color(0xFFFFD700);
 
   bool hideBalance = false;
 
@@ -40,18 +41,34 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final bank = BankService.instance;
+    final theme = Theme.of(context);
+    final isDark = AppSettings.instance.isDarkMode;
+
+    final backgroundColor = isDark
+        ? const Color(0xFF09162D)
+        : const Color(0xFFF4F6FA);
+
+    final cardColor = isDark ? const Color(0xFF102951) : Colors.white;
+
+    final textColor = isDark ? Colors.white : const Color(0xFF172B4D);
+
+    final secondaryTextColor = isDark
+        ? Colors.white60
+        : Colors.blueGrey.shade600;
+
+    final accentColor = navy;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F6FA),
+      backgroundColor: backgroundColor,
 
       appBar: AppBar(
         backgroundColor: navy,
         elevation: 0,
-        title: Row(
+        title: const Row(
           children: [
             Icon(Icons.account_balance, color: gold, size: 28),
-            const SizedBox(width: 10),
-            const Text(
+            SizedBox(width: 10),
+            Text(
               'MyBank',
               style: TextStyle(
                 color: Colors.white,
@@ -82,10 +99,9 @@ class _HomePageState extends State<HomePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // PERSONALIZED GREETING
-                const Text(
+                Text(
                   'Welcome back!',
-                  style: TextStyle(color: Colors.grey, fontSize: 16),
+                  style: TextStyle(color: secondaryTextColor, fontSize: 16),
                 ),
 
                 const SizedBox(height: 5),
@@ -99,8 +115,8 @@ class _HomePageState extends State<HomePage> {
                       name == null || name.isEmpty
                           ? 'Welcome to MyBank'
                           : 'Hello, $name!',
-                      style: const TextStyle(
-                        color: Color(0xFF061A40),
+                      style: TextStyle(
+                        color: textColor,
                         fontSize: 23,
                         fontWeight: FontWeight.bold,
                       ),
@@ -123,7 +139,7 @@ class _HomePageState extends State<HomePage> {
                     borderRadius: BorderRadius.circular(22),
                     boxShadow: [
                       BoxShadow(
-                        color: navy.withValues(alpha: 0.2),
+                        color: navy.withValues(alpha: 0.20),
                         blurRadius: 12,
                         offset: const Offset(0, 6),
                       ),
@@ -164,7 +180,7 @@ class _HomePageState extends State<HomePage> {
                         hideBalance
                             ? 'ETB ••••••••'
                             : 'ETB ${bank.balance.toStringAsFixed(2)}',
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: gold,
                           fontSize: 29,
                           fontWeight: FontWeight.bold,
@@ -196,10 +212,10 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 28),
 
                 // QUICK ACTIONS
-                const Text(
+                Text(
                   'Quick Actions',
                   style: TextStyle(
-                    color: Color(0xFF061A40),
+                    color: textColor,
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                   ),
@@ -213,29 +229,38 @@ class _HomePageState extends State<HomePage> {
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: 12,
                   crossAxisSpacing: 8,
+                  childAspectRatio: 0.78,
                   children: [
                     _actionItem(
                       icon: Icons.add_circle,
                       title: 'Deposit',
                       color: Colors.green,
+                      cardColor: cardColor,
+                      textColor: textColor,
                       onTap: () => openPage(const DepositPage()),
                     ),
                     _actionItem(
                       icon: Icons.money_off,
                       title: 'Withdraw',
                       color: Colors.orange,
+                      cardColor: cardColor,
+                      textColor: textColor,
                       onTap: () => openPage(const WithdrawPage()),
                     ),
                     _actionItem(
                       icon: Icons.swap_horiz,
                       title: 'Transfer',
                       color: Colors.blue,
+                      cardColor: cardColor,
+                      textColor: textColor,
                       onTap: () => openPage(const TransferPage()),
                     ),
                     _actionItem(
                       icon: Icons.receipt_long,
                       title: 'History',
                       color: Colors.purple,
+                      cardColor: cardColor,
+                      textColor: textColor,
                       onTap: () => openPage(const TransactionPage()),
                     ),
                   ],
@@ -247,10 +272,10 @@ class _HomePageState extends State<HomePage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Recent Transactions',
                       style: TextStyle(
-                        color: Color(0xFF061A40),
+                        color: textColor,
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
@@ -259,10 +284,10 @@ class _HomePageState extends State<HomePage> {
                       onPressed: () {
                         openPage(const TransactionPage());
                       },
-                      child: Text(
+                      child: const Text(
                         'See All',
                         style: TextStyle(
-                          color: navy,
+                          color: gold,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -277,17 +302,24 @@ class _HomePageState extends State<HomePage> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(25),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: cardColor,
                       borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: isDark ? Colors.white10 : Colors.grey.shade200,
+                      ),
                     ),
-                    child: const Column(
+                    child: Column(
                       children: [
-                        Icon(Icons.receipt_long, size: 45, color: Colors.grey),
-                        SizedBox(height: 10),
+                        Icon(
+                          Icons.receipt_long,
+                          size: 45,
+                          color: secondaryTextColor,
+                        ),
+                        const SizedBox(height: 10),
                         Text(
                           'No transactions yet',
                           style: TextStyle(
-                            color: Colors.grey,
+                            color: secondaryTextColor,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -311,11 +343,14 @@ class _HomePageState extends State<HomePage> {
                         : Icons.swap_horiz;
 
                     return Card(
-                      color: Colors.white,
-                      elevation: 1,
+                      color: cardColor,
+                      elevation: isDark ? 0 : 1,
                       margin: const EdgeInsets.only(bottom: 10),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(15),
+                        side: BorderSide(
+                          color: isDark ? Colors.white10 : Colors.grey.shade200,
+                        ),
                       ),
                       child: ListTile(
                         leading: CircleAvatar(
@@ -326,9 +361,15 @@ class _HomePageState extends State<HomePage> {
                         ),
                         title: Text(
                           transaction.title,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            color: textColor,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                        subtitle: Text(transaction.description),
+                        subtitle: Text(
+                          transaction.description,
+                          style: TextStyle(color: secondaryTextColor),
+                        ),
                         trailing: Text(
                           '${isDeposit ? '+' : '-'} ETB '
                           '${transaction.amount.toStringAsFixed(2)}',
@@ -352,16 +393,16 @@ class _HomePageState extends State<HomePage> {
                     onPressed: () {
                       openPage(const AccountPage());
                     },
-                    icon: Icon(Icons.account_balance, color: navy),
-                    label: Text(
+                    icon: const Icon(Icons.account_balance, color: gold),
+                    label: const Text(
                       'View My Account',
                       style: TextStyle(
-                        color: navy,
+                        color: gold,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: navy),
+                      side: const BorderSide(color: gold),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -378,9 +419,10 @@ class _HomePageState extends State<HomePage> {
 
       // BOTTOM NAVIGATION
       bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: Colors.white,
-        selectedItemColor: navy,
-        unselectedItemColor: Colors.grey,
+        backgroundColor: cardColor,
+        selectedItemColor: gold,
+        unselectedItemColor: secondaryTextColor,
+        elevation: 8,
         type: BottomNavigationBarType.fixed,
         currentIndex: 0,
         onTap: (index) {
@@ -419,28 +461,56 @@ class _HomePageState extends State<HomePage> {
     required IconData icon,
     required String title,
     required Color color,
+    required Color cardColor,
+    required Color textColor,
     required VoidCallback onTap,
   }) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(15),
-      child: Column(
-        children: [
-          Container(
-            width: 53,
-            height: 53,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(15),
+      child: Container(
+        decoration: BoxDecoration(
+          color: cardColor,
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(
+            color: AppSettings.instance.isDarkMode
+                ? Colors.white10
+                : Colors.grey.shade200,
+          ),
+          boxShadow: AppSettings.instance.isDarkMode
+              ? []
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.035),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+        ),
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 43,
+              height: 43,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(icon, color: color, size: 24),
             ),
-            child: Icon(icon, color: color, size: 27),
-          ),
-          const SizedBox(height: 7),
-          Text(
-            title,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-          ),
-        ],
+            const SizedBox(height: 7),
+            Text(
+              title,
+              style: TextStyle(
+                color: textColor,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

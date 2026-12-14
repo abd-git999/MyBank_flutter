@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import 'pages/splash_page.dart';
 import 'services/bank_service.dart';
@@ -25,20 +25,29 @@ class MyApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           title: 'MyBank',
 
+          // Automatically switches between light and dark themes.
           themeMode: AppSettings.instance.themeMode,
 
+          // Light Theme
           theme: ThemeData(
-            primaryColor: const Color(0xFF061A40),
-            scaffoldBackgroundColor: const Color(0xFFF4F6FA),
-            useMaterial3: true,
             brightness: Brightness.light,
+            scaffoldBackgroundColor: const Color(0xFFF4F6FA),
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color(0xFF061A40),
+              brightness: Brightness.light,
+            ),
+            useMaterial3: true,
           ),
 
+          // Dark Theme
           darkTheme: ThemeData(
-            primaryColor: const Color(0xFF061A40),
-            scaffoldBackgroundColor: const Color(0xFF121212),
-            useMaterial3: true,
             brightness: Brightness.dark,
+            scaffoldBackgroundColor: const Color(0xFF121212),
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color(0xFFFFD700),
+              brightness: Brightness.dark,
+            ),
+            useMaterial3: true,
           ),
 
           home: const SplashPage(),

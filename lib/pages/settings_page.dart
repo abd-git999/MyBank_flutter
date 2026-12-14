@@ -1,7 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/auth_service.dart';
+import '../services/app_settings.dart';
 import 'change_pin_page.dart';
 import 'change_password_page.dart';
 import 'login_page.dart';
@@ -16,15 +17,28 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   static const Color navy = Color(0xFF061A40);
   static const Color gold = Color(0xFFFFD700);
-  static const Color cardColor = Color(0xFF102951);
 
   bool notifications = true;
   bool transactionAlerts = true;
   bool biometricLogin = false;
-  bool darkMode = true;
+  bool darkMode = false;
   bool isLoading = true;
 
   String selectedLanguage = 'English';
+
+  bool get isDark => AppSettings.instance.isDarkMode;
+
+  Color get pageColor =>
+      isDark ? const Color(0xFF09162D) : const Color(0xFFF4F6FA);
+
+  Color get cardColor => isDark ? const Color(0xFF102951) : Colors.white;
+
+  Color get textColor => isDark ? Colors.white : const Color(0xFF172B4D);
+
+  Color get secondaryTextColor =>
+      isDark ? Colors.white60 : Colors.blueGrey.shade600;
+
+  Color get dividerColor => isDark ? Colors.white12 : Colors.grey.shade200;
 
   @override
   void initState() {
@@ -39,10 +53,15 @@ class _SettingsPageState extends State<SettingsPage> {
 
     setState(() {
       notifications = prefs.getBool('setting_notifications') ?? true;
+
       transactionAlerts = prefs.getBool('setting_transaction_alerts') ?? true;
+
       biometricLogin = prefs.getBool('setting_biometric_login') ?? false;
-      darkMode = prefs.getBool('setting_dark_mode') ?? true;
+
+      darkMode = AppSettings.instance.isDarkMode;
+
       selectedLanguage = prefs.getString('setting_language') ?? 'English';
+
       isLoading = false;
     });
   }
@@ -96,10 +115,10 @@ class _SettingsPageState extends State<SettingsPage> {
         return StatefulBuilder(
           builder: (context, updateDialog) {
             return AlertDialog(
-              backgroundColor: navy,
-              title: const Text(
+              backgroundColor: cardColor,
+              title: Text(
                 'Choose Language',
-                style: TextStyle(color: Colors.white),
+                style: TextStyle(color: textColor),
               ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -108,10 +127,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     value: language,
                     groupValue: selectedLanguage,
                     activeColor: gold,
-                    title: Text(
-                      language,
-                      style: const TextStyle(color: Colors.white),
-                    ),
+                    title: Text(language, style: TextStyle(color: textColor)),
                     onChanged: (value) {
                       if (value == null) return;
 
@@ -134,8 +150,12 @@ class _SettingsPageState extends State<SettingsPage> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Logout'),
-          content: const Text('Are you sure you want to log out of MyBank?'),
+          backgroundColor: cardColor,
+          title: Text('Logout', style: TextStyle(color: textColor)),
+          content: Text(
+            'Are you sure you want to log out of MyBank?',
+            style: TextStyle(color: secondaryTextColor),
+          ),
           actions: [
             TextButton(
               onPressed: () {
@@ -198,20 +218,20 @@ class _SettingsPageState extends State<SettingsPage> {
       onChanged: onChanged,
       activeThumbColor: gold,
       activeTrackColor: Colors.amber.withValues(alpha: 0.35),
-      inactiveThumbColor: Colors.white70,
-      inactiveTrackColor: Colors.white24,
-      secondary: Icon(icon, color: gold),
+      inactiveThumbColor: isDark ? Colors.white70 : Colors.blueGrey,
+      inactiveTrackColor: isDark ? Colors.white24 : Colors.grey.shade300,
+      secondary: const Icon(Icons.settings, color: gold),
       title: Text(
         title,
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: textColor,
           fontWeight: FontWeight.bold,
           fontSize: 14,
         ),
       ),
       subtitle: Text(
         subtitle,
-        style: const TextStyle(color: Colors.white54, fontSize: 12),
+        style: TextStyle(color: secondaryTextColor, fontSize: 12),
       ),
     );
   }
@@ -228,36 +248,62 @@ class _SettingsPageState extends State<SettingsPage> {
       leading: Icon(icon, color: iconColor ?? gold),
       title: Text(
         title,
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: textColor,
           fontWeight: FontWeight.bold,
           fontSize: 14,
         ),
       ),
       subtitle: Text(
         subtitle,
-        style: const TextStyle(color: Colors.white54, fontSize: 12),
+        style: TextStyle(color: secondaryTextColor, fontSize: 12),
       ),
-      trailing: const Icon(
+      trailing: Icon(
         Icons.arrow_forward_ios,
-        color: Colors.white38,
+        color: secondaryTextColor,
         size: 15,
       ),
     );
   }
 
+  Widget settingCard(Widget child) {
+    return Container(
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(
+          color: isDark ? Colors.white10 : Colors.grey.shade200,
+        ),
+        boxShadow: isDark
+            ? []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+      ),
+      child: child,
+    );
+  }
+
+  Widget settingDivider() {
+    return Divider(color: dividerColor, height: 1, indent: 15, endIndent: 15);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: navy,
+      backgroundColor: pageColor,
       appBar: AppBar(
-        backgroundColor: navy,
+        backgroundColor: pageColor,
         elevation: 0,
         centerTitle: true,
         iconTheme: const IconThemeData(color: gold),
-        title: const Text(
+        title: Text(
           'Settings',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(color: textColor, fontWeight: FontWeight.bold),
         ),
       ),
       body: SafeArea(
@@ -315,12 +361,8 @@ class _SettingsPageState extends State<SettingsPage> {
 
                     // NOTIFICATIONS
                     sectionTitle('Notifications'),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: cardColor,
-                        borderRadius: BorderRadius.circular(17),
-                      ),
-                      child: Column(
+                    settingCard(
+                      Column(
                         children: [
                           settingSwitch(
                             icon: Icons.notifications_active_outlined,
@@ -332,7 +374,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               saveBool('setting_notifications', value);
                             },
                           ),
-                          const Divider(color: Colors.white12, height: 1),
+                          settingDivider(),
                           settingSwitch(
                             icon: Icons.receipt_long,
                             title: 'Transaction Alerts',
@@ -349,12 +391,8 @@ class _SettingsPageState extends State<SettingsPage> {
 
                     // SECURITY
                     sectionTitle('Security'),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: cardColor,
-                        borderRadius: BorderRadius.circular(17),
-                      ),
-                      child: Column(
+                    settingCard(
+                      Column(
                         children: [
                           settingSwitch(
                             icon: Icons.fingerprint,
@@ -366,14 +404,14 @@ class _SettingsPageState extends State<SettingsPage> {
                               saveBool('setting_biometric_login', value);
                             },
                           ),
-                          const Divider(color: Colors.white12, height: 1),
+                          settingDivider(),
                           settingTile(
                             icon: Icons.lock_outline,
                             title: 'Change Password',
                             subtitle: 'Update your account password',
                             onTap: openChangePassword,
                           ),
-                          const Divider(color: Colors.white12, height: 1),
+                          settingDivider(),
                           settingTile(
                             icon: Icons.pin,
                             title: 'Change PIN',
@@ -386,32 +424,32 @@ class _SettingsPageState extends State<SettingsPage> {
 
                     // APPEARANCE
                     sectionTitle('Appearance'),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: cardColor,
-                        borderRadius: BorderRadius.circular(17),
-                      ),
-                      child: settingSwitch(
+                    settingCard(
+                      settingSwitch(
                         icon: Icons.dark_mode_outlined,
                         title: 'Dark Mode',
                         subtitle: 'Use dark appearance',
                         value: darkMode,
-                        onChanged: (value) {
+                        onChanged: (value) async {
                           setState(() => darkMode = value);
-                          saveBool('setting_dark_mode', value);
-                          showMessage('Dark Mode preference saved.');
+
+                          await AppSettings.instance.setDarkMode(value);
+
+                          if (!mounted) return;
+
+                          showMessage(
+                            value
+                                ? 'Dark Mode enabled.'
+                                : 'Light Mode enabled.',
+                          );
                         },
                       ),
                     ),
 
                     // LANGUAGE
                     sectionTitle('Language & Region'),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: cardColor,
-                        borderRadius: BorderRadius.circular(17),
-                      ),
-                      child: settingTile(
+                    settingCard(
+                      settingTile(
                         icon: Icons.language,
                         title: 'Language',
                         subtitle: selectedLanguage,
@@ -421,12 +459,8 @@ class _SettingsPageState extends State<SettingsPage> {
 
                     // SUPPORT
                     sectionTitle('Support'),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: cardColor,
-                        borderRadius: BorderRadius.circular(17),
-                      ),
-                      child: Column(
+                    settingCard(
+                      Column(
                         children: [
                           settingTile(
                             icon: Icons.help_outline,
@@ -436,7 +470,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               showMessage('Help Center coming soon.');
                             },
                           ),
-                          const Divider(color: Colors.white12, height: 1),
+                          settingDivider(),
                           settingTile(
                             icon: Icons.info_outline,
                             title: 'About MyBank',
@@ -450,7 +484,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               );
                             },
                           ),
-                          const Divider(color: Colors.white12, height: 1),
+                          settingDivider(),
                           settingTile(
                             icon: Icons.privacy_tip_outlined,
                             title: 'Privacy Policy',
@@ -463,14 +497,10 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                     ),
 
-                    // LOGOUT
+                    // ACCOUNT
                     sectionTitle('Account'),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: cardColor,
-                        borderRadius: BorderRadius.circular(17),
-                      ),
-                      child: settingTile(
+                    settingCard(
+                      settingTile(
                         icon: Icons.logout,
                         title: 'Logout',
                         subtitle: 'Sign out of your MyBank account',
@@ -480,13 +510,12 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
 
                     const SizedBox(height: 25),
+
                     Text(
                       'MyBank © 2026',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.4),
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: secondaryTextColor, fontSize: 12),
                     ),
+
                     const SizedBox(height: 20),
                   ],
                 ),
